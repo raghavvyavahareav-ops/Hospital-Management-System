@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lucky Hospital Management System</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #0f1724;
+      --muted: #9aa4af;
+      --accent: #06b6d4;
+      --glass: rgba(255, 255, 255, 0.03);
+      --radius: 12px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html, body {
+      height: 100%;
+      background: linear-gradient(180deg, #061018 0%, var(--bg) 100%);
+      color: #e6eef3;
+      margin: 0;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 24px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #0ea5b7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 18px;
+      font-weight: 600;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-top: 36px;
+    }
+    .hero-card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0;
+    }
+    p.lead {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    @media(max-width:900px) {
+      .container { padding: 12px; margin: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">LH</div>
+        <div>
+          <div style="font-weight:700">Lucky Hospital</div>
+          <div style="font-size:12px;color:var(--muted)">Caring for life — Every moment matters</div>
+        </div>
+      </div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Welcome to Lucky Hospital Management System</h1>
+        <p class="lead">
+          This system is designed to help hospital administrators and staff manage patients, doctors, appointments, rooms, and billing efficiently. 
+          The platform aims to simplify day-to-day operations through a centralized dashboard, ensuring smooth coordination and improved patient care.
+        </p>
+        <p class="lead">
+          Use the <strong>Dashboard</strong> to access various modules such as patient registration, appointment tracking, staff management, and more.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      © Lucky Hospital — Student Project Demo • Created for learning and presentation purposes.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lifeline HMS — Dashboard</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <style>
+    :root {
+      --bg:#071018; --panel:#0d1720; --muted:#93a3ad; --accent:#06b6d4; 
+      --card:#0f1a23; --radius:15px;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:#e6eef3; }
+    .app { display:flex; min-height:100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width:260px; 
+      padding:20px 16px;
+      background:linear-gradient(180deg,#071018, #071427);
+      border-right:1px solid rgba(255,255,255,0.05);
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* Brand section */
+    .brand {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      margin-bottom:30px;
+      padding-bottom:15px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand img {
+      width:90px;
+      height:90px;
+      object-fit:cover;
+      border-radius:12px;
+      background:#fff;
+      margin-bottom:10px;
+    }
+
+    .brand-title {
+      font-size:18px;
+      font-weight:700;
+      color:#fff;
+      line-height:1.2;
+    }
+
+    .brand-subtitle {
+      font-size:13px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    /* Navigation */
+    .nav {
+      margin-top:20px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .nav a {
+      padding:10px 12px;
+      border-radius:8px;
+      color:var(--muted);
+      text-decoration:none;
+      transition:all .2s ease;
+    }
+
+    .nav a:hover { background:rgba(255,255,255,0.04); color:#fff; }
+    .nav a.active {
+      background:rgba(255,255,255,0.08);
+      color:var(--accent);
+      font-weight:600;
+    }
+
+    /* Main Content */
+    .main { flex:1; padding:22px; overflow-y:auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .card-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .card { background:var(--card); padding:14px; border-radius:12px; }
+    h3 { margin:0; }
+    .table { background:var(--panel); border-radius:12px; padding:12px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td {
+      padding:10px; text-align:left;
+      border-bottom:1px dashed rgba(255,255,255,0.03);
+      font-size:14px;
+    }
+    .btn {
+      background:var(--accent); color:#042028;
+      padding:8px 10px; border-radius:8px; border:none; cursor:pointer;
+    }
+
+    /* responsive */
+    @media(max-width:1000px){
+      .card-row{grid-template-columns:repeat(2,1fr)}
+      .sidebar{display:none}
+      .app{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="favicon.png" alt="Lifeline Logo">
+        <div class="brand-title">Lifeline HMS</div>
+        <div class="brand-subtitle">Admin Dashboard</div>
+      </div>
+
+      <div style="color:var(--muted);font-size:13px;text-align:center;margin-bottom:12px;">
+        Welcome, Admin
+      </div>
+
+      <nav class="nav">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="patients.php">Patients</a>
+        <a href="appointments.php">Appointments</a>
+        <a href="doctors.php">Doctors</a>
+        <a href="billing.php">Billing</a>
+        <a href="rooms.php">Rooms</a>
+        <a href="prescription.php">Prescriptions</a>
+        <a href="staff.php">Staff</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0">Dashboard</h2>
+          <div style="color:var(--muted);font-size:13px">Overview of operations</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <input placeholder="Search patient or ID"
+            style="background:transparent;border:1px solid rgba(255,255,255,0.03);
+            padding:8px;border-radius:8px;color:inherit" />
+          <div style="background:var(--card);padding:8px 12px;border-radius:8px">
+            Admin
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <section class="card-row">
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted)">Total Patients</div>
+          <div id="totalPatients" style="font-weight:700;font-size:20px">1,248</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted)">Appointments Today</div>
+          <div id="appointmentsToday" style="font-weight:700;font-size:20px">34</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted)">Revenue (Month)</div>
+          <div id="monthlyRevenue" style="font-weight:700;font-size:20px">₹ 1,25,400</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted)">Active Doctors</div>
+          <div id="activeDoctors" style="font-weight:700;font-size:20px">28</div>
+        </div>
+      </section>
+
+      <!-- Appointments Section -->
+      <section style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+        <div class="table">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Upcoming Appointments</h3>
+            <button class="btn" onclick="window.location.href='appointments.php'">Manage</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Id</th><th>Patient</th><th>Doctor</th><th>Dept</th><th>Date / Time</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="apptTable">
+              <tr><td>#1001</td><td>Runge Kutta</td><td>Dr. Ghungroo</td><td>Cardiology</td><td>2025-10-16 10:30</td><td>Booked</td></tr>
+              <tr><td>#1002</td><td>Thakur Singh</td><td>Dr. Zatka</td><td>Ortho</td><td>2025-10-16 11:00</td><td>Checked In</td></tr>
+              <tr><td>#1003</td><td>Uday Shetty</td><td>Dr. Majnu</td><td>General</td><td>2025-10-16 11:30</td><td>Cancelled</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sidebar Widgets -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div style="font-size:13px;color:var(--muted)">Quick Actions</div>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+              <button class="btn" onclick="window.location.href='patients.php'">+ New Patient</button>
+              <button class="btn" onclick="window.location.href='appointments.php'">Book Appointment</button>
+              <button class="btn" onclick="window.location.href='billing.php'">Generate Bill</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:13px;color:var(--muted)">Today's Summary</div>
+            <div style="margin-top:10px">
+              <div style="display:flex;justify-content:space-between;color:var(--muted)">
+                <div>Patients</div><div>34</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted)">
+                <div>Admissions</div><div>5</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted)">
+                <div>Billing (₹)</div><div>18,400</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Example dummy data (to be replaced later with backend)
+    function updateDashboard(data) {
+      document.getElementById('totalPatients').textContent = data.totalPatients;
+      document.getElementById('appointmentsToday').textContent = data.appointmentsToday;
+      document.getElementById('monthlyRevenue').textContent = '₹ ' + data.monthlyRevenue;
+      document.getElementById('activeDoctors').textContent = data.activeDoctors;
+    }
+  </script>
+</body>
+</html>

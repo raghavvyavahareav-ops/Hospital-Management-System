@@ -1,0 +1,264 @@
+CREATE DATABASE mini_project;
+USE mini_project;
+
+DELIMITER $$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `DoctorAppointments` (IN `did` INT)
+BEGIN
+    SELECT A.appointment_id, P.first_name, P.last_name, A.appointment_date, A.status
+    FROM Appointments A
+    JOIN Patients P ON A.patient_id = P.patient_id
+    WHERE A.doctor_id = did;
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetTotalBill` (IN `pid` INT, OUT `total` DECIMAL(10,2))
+BEGIN
+    SELECT IFNULL(SUM(total_amount),0) INTO total FROM Billing WHERE patient_id = pid;
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `ListICUPatients` ()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE pid INT;
+    DECLARE cur CURSOR FOR 
+        SELECT P.patient_id
+        FROM Patients P
+        JOIN Admissions A ON P.patient_id = A.patient_id
+        JOIN Rooms R ON A.room_id = R.room_id
+        WHERE R.room_type='ICU';
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN cur;
+    read_loop: LOOP
+        FETCH cur INTO pid;
+        IF done=1 THEN
+            LEAVE read_loop;
+        END IF;
+        SELECT * FROM Patients WHERE patient_id = pid;
+    END LOOP;
+    CLOSE cur;
+END$$
+
+CREATE DEFINER=`root`@`localhost` FUNCTION `GetPatientAppointments` (`pid` INT) RETURNS INT
+BEGIN
+    DECLARE total INT;
+    SELECT COUNT(*) INTO total FROM Appointments WHERE patient_id = pid;
+    RETURN total;
+END$$
+
+CREATE DEFINER=`root`@`localhost` FUNCTION `GetPatientDueAmount` (`pid` INT) RETURNS DECIMAL(10,2)
+BEGIN
+    DECLARE due DECIMAL(10,2);
+    SELECT IFNULL(SUM(total_amount),0) INTO due
+    FROM Billing
+    WHERE patient_id = pid AND payment_status='Pending';
+    RETURN due;
+END$$
+
+DELIMITER ;
+
+CREATE TABLE admissions (
+  admission_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  patient_id INT,
+  room_id INT,
+  admission_date DATE,
+  discharge_date DATE,
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+  FOREIGN KEY (room_id) REFERENCES rooms(room_id)
+);
+
+CREATE TABLE appointments (
+  appointment_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  patient_id INT,
+  doctor_id INT,
+  appointment_date DATE,
+  status VARCHAR(20),
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+  FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id)
+);
+
+CREATE TABLE billing (
+  bill_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  patient_id INT,
+  total_amount DECIMAL(10,2),
+  payment_status VARCHAR(20),
+  bill_date DATE,
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
+);
+
+DELIMITER $$
+CREATE TRIGGER AfterBillingInsert
+AFTER INSERT ON billing
+FOR EACH ROW
+BEGIN
+    INSERT INTO Payments(bill_id,payment_date,amount,method)
+    VALUES (NEW.bill_id, NEW.bill_date, NEW.total_amount, 'Cash');
+END$$
+DELIMITER ;
+
+CREATE TABLE departments (
+  department_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  dept_location VARCHAR(100)
+);
+
+CREATE TABLE doctors (
+  doctor_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100),
+  specialization VARCHAR(100),
+  phone VARCHAR(15),
+  email VARCHAR(100),
+  department_id INT,
+  FOREIGN KEY (department_id) REFERENCES departments(department_id)
+);
+
+CREATE TABLE medicines (
+  medicine_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100),
+  brand VARCHAR(50),
+  price DECIMAL(10,2)
+);
+
+CREATE TABLE patients (
+  patient_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
+  age INT,
+  gender VARCHAR(10),
+  phone VARCHAR(15),
+  address VARCHAR(200),
+  admission_date DATE
+);
+
+CREATE TABLE payments (
+  payment_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  bill_id INT,
+  payment_date DATE,
+  amount DECIMAL(10,2),
+  method VARCHAR(20),
+  FOREIGN KEY (bill_id) REFERENCES billing(bill_id)
+);
+
+CREATE TABLE prescriptions (
+  prescription_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  patient_id INT,
+  doctor_id INT,
+  medicine_id INT,
+  dosage VARCHAR(50),
+  start_date DATE,
+  end_date DATE,
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+  FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id),
+  FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id)
+);
+
+CREATE TABLE rooms (
+  room_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  room_type VARCHAR(50),
+  availability TINYINT(1) DEFAULT 1
+);
+
+DELIMITER $$
+CREATE TRIGGER BeforeRoomUpdate
+BEFORE UPDATE ON rooms
+FOR EACH ROW
+BEGIN
+    IF OLD.availability=FALSE AND NEW.availability=FALSE THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Room already occupied';
+    END IF;
+END$$
+DELIMITER ;
+
+CREATE TABLE staff (
+  staff_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  staff_name VARCHAR(100),
+  role VARCHAR(50),
+  phone VARCHAR(15),
+  department_id INT,
+  FOREIGN KEY (department_id) REFERENCES departments(department_id)
+);
+
+CREATE TABLE treatments (
+  treatment_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  patient_id INT,
+  doctor_id INT,
+  description VARCHAR(200),
+  treatment_date DATE,
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+  FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id)
+);
+
+-- Insert Data
+
+INSERT INTO departments (department_id, name, dept_location) VALUES
+(1, 'Cardiology', 'Block A'),
+(2, 'Neurology', 'Block B'),
+(3, 'Orthopedics', 'Block C'),
+(4, 'General', 'Block D'),
+(5, 'Pediatrics', 'Block E'),
+(6, 'ENT', 'Block F'),
+(7, 'Dermatology', 'Block G'),
+(8, 'Oncology', 'Block H'),
+(9, 'Radiology', 'Block I'),
+(10, 'Gynecology', 'Block J'),
+(11, 'TestDept', 'Block Z');
+
+INSERT INTO doctors (doctor_id, name, specialization, phone, email, department_id) VALUES
+(1, 'Kiran Rao', 'Orthopedics', '9264944897', 'kiran.rao@hospital.com', 3),
+(2, 'Isha Naik', 'Oncology', '9168322412', 'isha.naik@hospital.com', 8),
+(3, 'Ghungroo Sheth', 'Cardiology', '9226035757', 'ghungroo.sheth@hospital.com', 1),
+(4, 'Meera Patil', 'General', '9272939833', 'meera.patil@hospital.com', 4),
+(5, 'Rahul Pawar', 'Oncology', '9141900066', 'rahul.pawar@hospital.com', 8),
+(6, 'Ajay Devgan', 'General', '7412583690', 'ajay.devgan@hospital.com', 4),
+(7, 'Vivek Chakvat', 'Pediatrics', '9638521470', 'vivek.chakvat@hospital.com', 5),
+(8, 'Zatka', 'Orthopedics', '8844723651', 'zatka@hospital.com', 3),
+(9, 'Majnu', 'General', '8495969293', 'majnu@hospital.com', 4);
+
+INSERT INTO patients (patient_id, first_name, last_name, age, gender, phone, address, admission_date) VALUES
+(1, 'Pooja', 'Naik', 70, 'Female', '9906043623', 'Majak Pur', '2024-09-24'),
+(2, 'Runge', 'Kutta', 60, 'Male', '9100284003', '56 Bhog', '2024-10-01'),
+(3, 'Priya', 'Jadhav', 31, 'Female', '9759987519', 'Mukherjee Nagar', '2024-08-01'),
+(4, 'Uday', 'Shetty', 62, 'Male', '9093155465', 'Jugaad Pur', '2025-03-06'),
+(5, 'Meera', 'Naik', 32, 'Female', '9954044014', 'Laughter Lane', '2024-09-21');
+
+INSERT INTO appointments (appointment_id, patient_id, doctor_id, appointment_date, status) VALUES
+(1, 5, 6, '2012-02-22', 'Scheduled'),
+(2, 2, 3, '2025-10-24', 'Scheduled');
+
+INSERT INTO billing (bill_id, patient_id, total_amount, payment_status, bill_date) VALUES
+(1, 2, 5000.00, 'Pending', '2025-12-20');
+
+INSERT INTO rooms (room_id, room_type, availability) VALUES
+(1, 'Private', 0),
+(2, 'Operation', 1),
+(3, 'Recovery', 0),
+(4, 'ICU', 1),
+(5, 'ICU', 0),
+(6, 'General Ward', 1);
+
+INSERT INTO medicines (medicine_id, name, brand, price) VALUES
+(1, 'xzen', 'cipla', 555.00),
+(2, 'ycube', 'appolo', 741.00);
+
+INSERT INTO payments (payment_id, bill_id, payment_date, amount, method) VALUES
+(1, 1, '2025-12-20', 5000.00, 'Cash');
+
+INSERT INTO admissions (admission_id, patient_id, room_id, admission_date, discharge_date) VALUES
+(1, 1, 1, '2024-09-24', '2024-10-01'),
+(2, 2, 2, '2024-10-01', '2024-10-10'),
+(3, 3, 3, '2024-08-01', '2024-08-10'),
+(4, 4, 4, '2025-03-06', '2025-03-15'),
+(5, 5, 5, '2024-09-21', '2024-09-28');
+
+INSERT INTO staff (staff_id, staff_name, role, phone, department_id) VALUES
+(1, 'Vikram Gupta', 'Pharmacist', '9586192997', 10),
+(2, 'Siddharth Naik', 'Lab Assistant', '9368365475', 8),
+(3, 'Isha Bhosale', 'Receptionist', '9722563043', 8),
+(4, 'Amit Shinde', 'Receptionist', '9262116974', 6),
+(5, 'Raghav Rao', 'Lab Assistant', '9254284143', 8),
+(6, 'Manas Fulsundar', 'Lab Assistant', '8745639210', 2);
+
+INSERT INTO prescriptions (prescription_id, patient_id, doctor_id, medicine_id, dosage, start_date, end_date) VALUES
+(3, 2, 3, 1, '1 day 2 tab', '2025-03-22', '2025-03-25'),
+(4, 5, 2, 1, '1 day 2 tab', '2025-03-22', '2025-03-25'),
+(6, 1, 1, 1, '1 day 3 tab', '2025-03-22', '2025-03-25');

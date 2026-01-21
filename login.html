@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lifeline HMS — Login</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <style>
+    :root{--bg:#071018;--card:#0e1721;--accent:#06b6d4;--muted:#99a7b1}
+    html,body{height:100%;margin:0;background:var(--bg);color:#e7f3f5;font-family:Inter,system-ui,Arial}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .box{width:420px;background:var(--card);padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    h2{margin:0 0 8px 0}
+    p{color:var(--muted);margin-top:0}
+    form{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+    input{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:inherit}
+    .btn{background:var(--accent);padding:10px;border-radius:8px;border:none;color:#042028;font-weight:700;cursor:pointer}
+    .links{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <h2>Sign in to Lifeline HMS</h2>
+      <p>Use demo accounts: admin / doctor / patient (no password required for demo)</p>
+      <form onsubmit="alert('Demo login — integrate authentication backend'); return false;">
+        <input placeholder="Username (admin/doctor/patient)" required />
+        <input placeholder="Password" type="password" required />
+        <button class="btn">Sign In</button>
+      </form>
+      <div class="links">
+        <a href="#" style="color:var(--muted);text-decoration:none">Forgot?</a>
+        <a href="index.html" style="color:var(--muted);text-decoration:none">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
